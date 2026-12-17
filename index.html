@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internet Court</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 36px; }
+    h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
+    .tagline { color: #94a3b8; margin-top: 6px; }
+
+    .card {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid #334155;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: white;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    input:focus, textarea:focus { border-color: #fbbf24; }
+
+    button {
+      background: #fbbf24;
+      color: #0f172a;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.98); }
+    button.secondary {
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    .personalities {
+      display: grid;
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .persona {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      border-left: 4px solid;
+    }
+    .persona.logical { border-color: #60a5fa; }
+    .persona.unreasonable { border-color: #f87171; }
+    .persona.honest { border-color: #a78bfa; }
+    .persona h3 { font-size: 0.95rem; margin-bottom: 6px; }
+    .persona p { font-size: 0.95rem; line-height: 1.5; color: #cbd5e1; }
+
+    .vote-area { text-align: center; margin: 24px 0; }
+    .vote-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .verdict {
+      background: #1e293b;
+      border: 1px solid #fbbf24;
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 20px;
+      text-align: center;
+    }
+    .verdict h2 { color: #fbbf24; margin-bottom: 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Internet Court</h1>
+      <p class="tagline">Submit the argument. Let the AI jury decide.</p>
+    </header>
+
+    <div class="card">
+      <input type="text" id="topic" placeholder="e.g. Is pineapple on pizza a crime?" />
+      <button id="submitBtn">Open Case</button>
+    </div>
+
+    <div id="caseArea" class="hidden">
+      <div class="card">
+        <h2 id="caseTitle" style="font-size:1.3rem; margin-bottom:16px;"></h2>
+      </div>
+
+      <div class="personalities" id="debates"></div>
+
+      <div class="vote-area" id="voteArea">
+        <p style="margin-bottom:12px; color:#94a3b8;">Who’s more wrong?</p>
+        <div class="vote-buttons">
+          <button class="secondary" onclick="vote('A')">Side A</button>
+          <button class="secondary" onclick="vote('B')">Side B</button>
+          <button class="secondary" onclick="vote('Both')">Both are wrong</button>
+        </div>
+      </div>
+
+      <div id="verdict" class="verdict hidden">
+        <h2>Court Verdict</h2>
+        <p id="verdictText"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const topicInput = document.getElementById('topic');
+    const submitBtn = document.getElementById('submitBtn');
+    const caseArea = document.getElementById('caseArea');
+    const caseTitle = document.getElementById('caseTitle');
+    const debatesEl = document.getElementById('debates');
+    const voteArea = document.getElementById('voteArea');
+    const verdictEl = document.getElementById('verdict');
+    const verdictText = document.getElementById('verdictText');
+
+    const personalities = {
+      logical: {
+        name: "The Logical One",
+        class: "logical",
+        style: "calm, evidence-based, precise"
+      },
+      unreasonable: {
+        name: "The Unreasonable One",
+        class: "unreasonable",
+        style: "dramatic, absolute, zero nuance"
+      },
+      honest: {
+        name: "The Brutally Honest One",
+        class: "honest",
+        style: "direct, cutting, no comfort"
+      }
+    };
+
+    function generateDebate(topic) {
+      return {
+        logical: `From a practical standpoint, “${topic}” depends on context and definition. Most reasonable people would say the answer is nuanced rather than absolute.`,
+        unreasonable: `This is not up for debate. Anyone who disagrees with the obvious answer on “${topic}” is simply wrong and probably doing it on purpose.`,
+        honest: `People arguing about “${topic}” are usually just trying to win a pointless argument. The real answer is obvious to anyone who isn’t emotionally invested.`
+      };
+    }
+
+    function generateVerdict(topic) {
+      const options = [
+        `The court finds that this argument is mostly a waste of time. Both sides are overthinking it.`,
+        `Verdict: It depends. The person insisting on a black-and-white answer is more wrong.`,
+        `The court rules that the more dramatic position loses. Calm reasoning wins by default.`,
+        `Final ruling: You’re both annoying. Move on.`
+      ];
+      return options[Math.floor(Math.random() * options.length)];
+    }
+
+    submitBtn.addEventListener('click', () => {
+      const topic = topicInput.value.trim();
+      if (!topic) return;
+
+      caseTitle.textContent = topic;
+      const debate = generateDebate(topic);
+
+      debatesEl.innerHTML = `
+        <div class="persona logical">
+          <h3>${personalities.logical.name}</h3>
+          <p>${debate.logical}</p>
+        </div>
+        <div class="persona unreasonable">
+          <h3>${personalities.unreasonable.name}</h3>
+          <p>${debate.unreasonable}</p>
+        </div>
+        <div class="persona honest">
+          <h3>${personalities.honest.name}</h3>
+          <p>${debate.honest}</p>
+        </div>
+      `;
+
+      caseArea.classList.remove('hidden');
+      voteArea.classList.remove('hidden');
+      verdictEl.classList.add('hidden');
+      topicInput.value = '';
+    });
+
+    function vote(choice) {
+      voteArea.classList.add('hidden');
+      const topic = caseTitle.textContent;
+      verdictText.textContent = generateVerdict(topic);
+      verdictEl.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
