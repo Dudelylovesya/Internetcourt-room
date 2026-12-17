@@ -11,21 +11,21 @@
       background: #0b1120;
       color: #e2e8f0;
       min-height: 100vh;
-      padding: 20px 16px 60px;
+      padding: 20px 16px 80px;
     }
-    .container { max-width: 680px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 36px; }
-    h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
-    .tagline { color: #94a3b8; margin-top: 6px; }
+    .container { max-width: 640px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 28px; }
+    h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.03em; }
+    .tagline { color: #94a3b8; margin-top: 4px; font-size: 0.95rem; }
 
     .card {
       background: #1e293b;
       border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
       border: 1px solid #334155;
     }
-    input, textarea {
+    input {
       width: 100%;
       padding: 14px 16px;
       border-radius: 10px;
@@ -36,53 +36,75 @@
       margin-bottom: 12px;
       outline: none;
     }
-    textarea { min-height: 80px; resize: vertical; }
-    input:focus, textarea:focus { border-color: #fbbf24; }
+    input:focus { border-color: #fbbf24; }
 
     button {
       background: #fbbf24;
       color: #0f172a;
       border: none;
-      padding: 12px 24px;
+      padding: 12px 22px;
       border-radius: 10px;
       font-weight: 600;
       font-size: 1rem;
       cursor: pointer;
     }
-    button:active { transform: scale(0.98); }
     button.secondary {
       background: #334155;
       color: #e2e8f0;
     }
+    button:active { transform: scale(0.98); }
 
-    .personalities {
-      display: grid;
-      gap: 14px;
-      margin: 24px 0;
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
     }
+    .suggestion {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
     .persona {
       background: #1e293b;
       border-radius: 12px;
       padding: 16px;
+      margin-bottom: 12px;
       border-left: 4px solid;
     }
-    .persona.logical { border-color: #60a5fa; }
-    .persona.unreasonable { border-color: #f87171; }
-    .persona.honest { border-color: #a78bfa; }
+    .logical { border-color: #60a5fa; }
+    .unreasonable { border-color: #f87171; }
+    .honest { border-color: #a78bfa; }
     .persona h3 { font-size: 0.95rem; margin-bottom: 6px; }
     .persona p { font-size: 0.95rem; line-height: 1.5; color: #cbd5e1; }
 
-    .vote-area { text-align: center; margin: 24px 0; }
-    .vote-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .vote-area { text-align: center; margin: 20px 0; }
+    .vote-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
     .verdict {
       background: #1e293b;
       border: 1px solid #fbbf24;
       border-radius: 14px;
       padding: 20px;
-      margin-top: 20px;
+      margin-top: 16px;
       text-align: center;
     }
     .verdict h2 { color: #fbbf24; margin-bottom: 8px; }
+
+    .history-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #334155;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .history-item:last-child { border-bottom: none; }
+
+    .actions { display: flex; gap: 10px; margin-top: 12px; }
     .hidden { display: none; }
   </style>
 </head>
@@ -90,26 +112,32 @@
   <div class="container">
     <header>
       <h1>Internet Court</h1>
-      <p class="tagline">Submit the argument. Let the AI jury decide.</p>
+      <p class="tagline">Submit the argument. Let the jury decide.</p>
     </header>
 
     <div class="card">
-      <input type="text" id="topic" placeholder="e.g. Is pineapple on pizza a crime?" />
+      <input type="text" id="topic" placeholder="What’s the argument?" />
       <button id="submitBtn">Open Case</button>
+      <div class="suggestions">
+        <span class="suggestion">Is pineapple on pizza a crime?</span>
+        <span class="suggestion">Is a 30-year-old still a young adult?</span>
+        <span class="suggestion">Is watching football without a club illegal?</span>
+        <span class="suggestion">Is not replying for 12 hours rude?</span>
+      </div>
     </div>
 
     <div id="caseArea" class="hidden">
       <div class="card">
-        <h2 id="caseTitle" style="font-size:1.3rem; margin-bottom:16px;"></h2>
+        <h2 id="caseTitle" style="font-size:1.25rem; margin-bottom:4px;"></h2>
       </div>
 
-      <div class="personalities" id="debates"></div>
+      <div id="debates"></div>
 
       <div class="vote-area" id="voteArea">
-        <p style="margin-bottom:12px; color:#94a3b8;">Who’s more wrong?</p>
+        <p style="margin-bottom:10px; color:#94a3b8;">Who’s more wrong?</p>
         <div class="vote-buttons">
-          <button class="secondary" onclick="vote('A')">Side A</button>
-          <button class="secondary" onclick="vote('B')">Side B</button>
+          <button class="secondary" onclick="vote('Side A')">Side A</button>
+          <button class="secondary" onclick="vote('Side B')">Side B</button>
           <button class="secondary" onclick="vote('Both')">Both are wrong</button>
         </div>
       </div>
@@ -117,7 +145,16 @@
       <div id="verdict" class="verdict hidden">
         <h2>Court Verdict</h2>
         <p id="verdictText"></p>
+        <div class="actions">
+          <button class="secondary" onclick="shareCase()">Share</button>
+          <button class="secondary" onclick="resetCase()">New Case</button>
+        </div>
       </div>
+    </div>
+
+    <div class="card" id="historyCard">
+      <h3 style="font-size:0.9rem; color:#94a3b8; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.05em;">Recent Cases</h3>
+      <div id="historyList"></div>
     </div>
   </div>
 
@@ -130,77 +167,102 @@
     const voteArea = document.getElementById('voteArea');
     const verdictEl = document.getElementById('verdict');
     const verdictText = document.getElementById('verdictText');
+    const historyList = document.getElementById('historyList');
 
-    const personalities = {
-      logical: {
-        name: "The Logical One",
-        class: "logical",
-        style: "calm, evidence-based, precise"
-      },
-      unreasonable: {
-        name: "The Unreasonable One",
-        class: "unreasonable",
-        style: "dramatic, absolute, zero nuance"
-      },
-      honest: {
-        name: "The Brutally Honest One",
-        class: "honest",
-        style: "direct, cutting, no comfort"
-      }
-    };
+    let cases = JSON.parse(localStorage.getItem('internetCourtCases') || '[]');
 
-    function generateDebate(topic) {
+    const suggestions = document.querySelectorAll('.suggestion');
+    suggestions.forEach(s => {
+      s.addEventListener('click', () => {
+        topicInput.value = s.textContent;
+        openCase();
+      });
+    });
+
+    function generateResponses(topic) {
       return {
-        logical: `From a practical standpoint, “${topic}” depends on context and definition. Most reasonable people would say the answer is nuanced rather than absolute.`,
-        unreasonable: `This is not up for debate. Anyone who disagrees with the obvious answer on “${topic}” is simply wrong and probably doing it on purpose.`,
-        honest: `People arguing about “${topic}” are usually just trying to win a pointless argument. The real answer is obvious to anyone who isn’t emotionally invested.`
+        logical: `Objectively, “${topic}” is mostly a matter of definition. People treat it as absolute when the real answer is usually “it depends.”`,
+        unreasonable: `There is a correct answer to “${topic}” and everyone pretending it’s complicated is just scared to say it. This isn’t hard.`,
+        honest: `Most people arguing about “${topic}” don’t actually care about the answer. They just want to be right in a group chat.`
       };
     }
 
-    function generateVerdict(topic) {
-      const options = [
-        `The court finds that this argument is mostly a waste of time. Both sides are overthinking it.`,
-        `Verdict: It depends. The person insisting on a black-and-white answer is more wrong.`,
-        `The court rules that the more dramatic position loses. Calm reasoning wins by default.`,
-        `Final ruling: You’re both annoying. Move on.`
+    function generateVerdict() {
+      const verdicts = [
+        "The court finds that both sides are overinvested in a low-stakes argument.",
+        "Verdict: The more dramatic position loses. Calm reasoning wins by default.",
+        "The court rules that this is not worth the energy people are putting into it.",
+        "Final ruling: You’re both wrong for caring this much.",
+        "The court dismisses the case. This is not a real problem."
       ];
-      return options[Math.floor(Math.random() * options.length)];
+      return verdicts[Math.floor(Math.random() * verdicts.length)];
     }
 
-    submitBtn.addEventListener('click', () => {
+    function openCase() {
       const topic = topicInput.value.trim();
       if (!topic) return;
 
       caseTitle.textContent = topic;
-      const debate = generateDebate(topic);
+      const responses = generateResponses(topic);
 
       debatesEl.innerHTML = `
-        <div class="persona logical">
-          <h3>${personalities.logical.name}</h3>
-          <p>${debate.logical}</p>
-        </div>
-        <div class="persona unreasonable">
-          <h3>${personalities.unreasonable.name}</h3>
-          <p>${debate.unreasonable}</p>
-        </div>
-        <div class="persona honest">
-          <h3>${personalities.honest.name}</h3>
-          <p>${debate.honest}</p>
-        </div>
+        <div class="persona logical"><h3>The Logical One</h3><p>${responses.logical}</p></div>
+        <div class="persona unreasonable"><h3>The Unreasonable One</h3><p>${responses.unreasonable}</p></div>
+        <div class="persona honest"><h3>The Brutally Honest One</h3><p>${responses.honest}</p></div>
       `;
 
       caseArea.classList.remove('hidden');
       voteArea.classList.remove('hidden');
       verdictEl.classList.add('hidden');
       topicInput.value = '';
-    });
+    }
 
-    function vote(choice) {
+    submitBtn.addEventListener('click', openCase);
+
+    function vote() {
       voteArea.classList.add('hidden');
       const topic = caseTitle.textContent;
-      verdictText.textContent = generateVerdict(topic);
+      const verdict = generateVerdict();
+      verdictText.textContent = verdict;
       verdictEl.classList.remove('hidden');
+
+      cases.unshift({ topic, verdict, time: Date.now() });
+      if (cases.length > 10) cases.pop();
+      localStorage.setItem('internetCourtCases', JSON.stringify(cases));
+      renderHistory();
     }
+
+    function shareCase() {
+      const text = `Internet Court ruled on: "${caseTitle.textContent}"\n\n${verdictText.textContent}\n\n${location.href}`;
+      if (navigator.share) {
+        navigator.share({ text });
+      } else {
+        navigator.clipboard.writeText(text);
+        alert('Copied to clipboard');
+      }
+    }
+
+    function resetCase() {
+      caseArea.classList.add('hidden');
+      topicInput.focus();
+    }
+
+    function renderHistory() {
+      if (cases.length === 0) {
+        historyList.innerHTML = '<p style="color:#64748b; font-size:0.9rem;">No cases yet</p>';
+        return;
+      }
+      historyList.innerHTML = cases.map(c => `
+        <div class="history-item" onclick="loadCase('${c.topic.replace(/'/g, "\\'")}')">${c.topic}</div>
+      `).join('');
+    }
+
+    function loadCase(topic) {
+      topicInput.value = topic;
+      openCase();
+    }
+
+    renderHistory();
   </script>
 </body>
 </html>
